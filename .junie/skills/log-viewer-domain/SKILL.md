@@ -1,6 +1,6 @@
 ---
 name: Log Viewer Domain
-skill: Invoke when changing server-side file access, log parsing, Tracy HTML handling, or API contracts for the log viewer.
+description: Invoke when changing server-side file access, log parsing, Tracy HTML handling, or API contracts for the log viewer.
 ---
 
 # Log Viewer Domain Skill

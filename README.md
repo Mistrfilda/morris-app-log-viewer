@@ -74,6 +74,23 @@ LOG_DIRECTORY=/logs
 MAX_LOG_ENTRIES=500
 ```
 
+### Deploy do MicroK8s
+
+Deployment používá jeden Docker image pro Nuxt/Nitro aplikaci. Skript zvýší patch verzi v `deploy-versions.txt`, image sestaví a pushne do registry:
+
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+Výchozí registry je `192.168.1.245:32000`. Pokud se liší, předej ji přes env proměnnou:
+
+```bash
+REPO_URL=192.168.1.245:32000 ./deploy.sh
+```
+
+Výsledný image má tvar `192.168.1.245:32000/morris-app-log-viewer:<verze>`. Kubernetes manifesty nejsou součástí projektu; při vlastním deploymentu připoj PVC s logy read-only do `/logs` a nastav `LOG_DIRECTORY=/logs`.
+
 ## Bezpečnostní upozornění
 
 - Tracy HTML snapshoty často obsahují stack traces, env proměnné, request data a části konfigurace.

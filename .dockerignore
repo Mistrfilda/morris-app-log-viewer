@@ -1,0 +1,10 @@
+.git
+.idea
+.junie
+.nuxt
+.output
+.twui
+node_modules
+files
+.env
+npm-debug.log*
