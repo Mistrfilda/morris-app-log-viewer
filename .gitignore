@@ -1,0 +1,16 @@
+.twui/*
+.idea/
+
+!files/.gitkeep
+files/*
+
+node_modules
+
+.output
+
+.nuxt
+
+.env
+
+.junie/memory
+.junie/plans
