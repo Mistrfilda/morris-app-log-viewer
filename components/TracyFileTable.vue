@@ -1,9 +1,9 @@
 <template>
-	<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
+	<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-rose-100">
 		<div class="overflow-x-auto">
 			<div class="inline-block min-w-full align-middle">
-				<table class="min-w-full divide-y divide-slate-200">
-					<thead class="bg-slate-50/80">
+				<table class="min-w-full divide-y divide-rose-100">
+					<thead class="bg-rose-50/80">
 						<tr>
 							<th scope="col" class="py-4 pr-3 pl-6 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Name</th>
 							<th scope="col" class="px-3 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Title</th>
@@ -14,7 +14,7 @@
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-slate-100 bg-white">
-						<tr v-for="file in files" :key="file.name" class="transition hover:bg-rose-50/40">
+						<tr v-for="file in pagedFiles" :key="file.name" class="transition hover:bg-rose-50/50">
 							<td class="py-5 pr-3 pl-6 text-sm font-medium whitespace-nowrap text-slate-950">
 								<div class="flex items-center gap-3">
 									<div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
@@ -33,7 +33,7 @@
 							<td class="px-3 py-5 text-sm whitespace-nowrap text-slate-500">{{ formatDate(file.modifiedAt) }}</td>
 							<td class="px-3 py-5 text-sm whitespace-nowrap text-slate-500">{{ formatBytes(file.sizeBytes) }}</td>
 							<td class="py-5 pr-6 pl-3 text-right text-sm whitespace-nowrap">
-								<NuxtLink :to="`/tracy/${encodeURIComponent(file.name)}`" class="inline-flex items-center rounded-full bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-600">
+								<NuxtLink :to="`/tracy/${encodeURIComponent(file.name)}`" class="inline-flex items-center rounded-full bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-600">
 									Open<span class="sr-only">, {{ file.name }}</span>
 								</NuxtLink>
 							</td>
@@ -45,6 +45,7 @@
 				</table>
 			</div>
 		</div>
+		<PaginationControls :page="page" :page-size="pageSize" :total-items="files.length" @change="page = $event" />
 	</div>
 </template>
 
@@ -52,9 +53,17 @@
 import { BugAntIcon } from '@heroicons/vue/24/outline'
 import type { FileSummary } from '../types/api'
 
-defineProps<{
+const props = defineProps<{
 	files: FileSummary[]
 }>()
+
+const pageSize = 20
+const page = ref(1)
+const pagedFiles = computed(() => props.files.slice((page.value - 1) * pageSize, page.value * pageSize))
+
+watch(() => props.files, () => {
+	page.value = 1
+})
 
 function formatBytes(bytes: number) {
 	return new Intl.NumberFormat('en', {

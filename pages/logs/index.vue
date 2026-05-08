@@ -1,20 +1,20 @@
 <template>
 	<section class="space-y-8">
-		<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
-			<div class="bg-gradient-to-r from-indigo-50 via-white to-sky-50 p-6 sm:p-8">
+		<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-blue-100">
+			<div class="bg-gradient-to-r from-blue-100 via-sky-50 to-indigo-100 p-6 sm:p-8">
 				<div class="sm:flex sm:items-end sm:justify-between">
 					<div>
-						<p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Log overview</p>
+						<p class="text-sm font-semibold uppercase tracking-wide text-blue-700">Log overview</p>
 						<h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-950">Log files</h2>
 						<p class="mt-2 max-w-2xl text-sm/6 text-slate-600">A browsable list of `.log` files from `LOG_DIRECTORY` including size, modification time, and parsed severity counts.</p>
 					</div>
-					<div class="mt-5 rounded-2xl bg-white/80 px-4 py-3 text-sm text-slate-600 shadow-xs ring-1 ring-slate-200 sm:mt-0">
+					<div class="mt-5 rounded-2xl bg-white/85 px-4 py-3 text-sm text-slate-600 shadow-xs ring-1 ring-blue-100 sm:mt-0">
 						<span class="font-semibold text-slate-950">{{ logFiles.length }}</span> files · <span class="font-semibold text-slate-950">{{ formatBytes(totalSizeBytes) }}</span>
 					</div>
 				</div>
 
 				<dl class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-					<div v-for="stat in stats" :key="stat.name" class="rounded-2xl bg-white/85 px-5 py-4 shadow-xs ring-1 ring-slate-200">
+					<div v-for="stat in stats" :key="stat.name" class="rounded-2xl bg-white/90 px-5 py-4 shadow-xs ring-1 ring-blue-100">
 						<dt class="text-sm font-medium text-slate-500">{{ stat.name }}</dt>
 						<dd class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ stat.value }}</dd>
 					</div>

@@ -1,6 +1,6 @@
 <template>
 	<div class="mt-6 space-y-4">
-		<article v-for="entry in entries" :key="entry.lineNumber" class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md">
+		<article v-for="entry in entries" :key="entry.lineNumber" class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-blue-100 transition hover:-translate-y-0.5 hover:shadow-md">
 			<div class="border-l-4 p-5" :class="entryAccentClass(entry.level)">
 				<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
 					<span class="rounded-full bg-slate-100 px-2 py-1 font-mono text-slate-600">#{{ entry.lineNumber }}</span>
@@ -27,15 +27,15 @@
 				</dl>
 
 				<details v-if="entry.context !== undefined || entry.extra" class="mt-4">
-					<summary class="cursor-pointer text-sm font-semibold text-indigo-600 hover:text-indigo-500">Context and extra</summary>
+					<summary class="cursor-pointer text-sm font-semibold text-blue-600 hover:text-blue-500">Context and extra</summary>
 					<pre class="mt-3 overflow-x-auto rounded-2xl bg-slate-950 p-4 text-xs text-slate-100 shadow-inner">{{ JSON.stringify({ context: entry.context, extra: entry.extra }, null, 2) }}</pre>
 				</details>
 
-				<div v-if="entry.tracyLinks.length > 0" class="mt-4 rounded-2xl bg-indigo-50 p-4 text-sm ring-1 ring-indigo-100">
-					<p class="font-semibold text-indigo-950">Explicit Tracy links</p>
-					<ul class="mt-2 list-disc space-y-1 pl-5 text-indigo-700">
+				<div v-if="entry.tracyLinks.length > 0" class="mt-4 rounded-2xl bg-rose-50 p-4 text-sm ring-1 ring-rose-100">
+					<p class="font-semibold text-rose-950">Explicit Tracy links</p>
+					<ul class="mt-2 list-disc space-y-1 pl-5 text-rose-700">
 						<li v-for="link in entry.tracyLinks" :key="link.file">
-							<NuxtLink :to="`/tracy/${encodeURIComponent(link.file)}`" class="hover:text-indigo-900 hover:underline">{{ link.file }}</NuxtLink>
+							<NuxtLink :to="tracyLinkTo(link.file)" class="hover:text-rose-900 hover:underline">{{ link.file }}</NuxtLink>
 						</li>
 					</ul>
 				</div>
@@ -51,9 +51,17 @@
 <script setup lang="ts">
 import type { LogEntry } from '../types/api'
 
-defineProps<{
+const props = defineProps<{
 	entries: LogEntry[]
+	returnTo?: string
 }>()
+
+function tracyLinkTo(file: string) {
+	return {
+		path: `/tracy/${encodeURIComponent(file)}`,
+		query: props.returnTo ? { returnTo: props.returnTo } : undefined,
+	}
+}
 
 function levelClass(level: string) {
 	const baseClass = 'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset'

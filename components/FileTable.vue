@@ -1,9 +1,9 @@
 <template>
-	<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
+	<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-blue-100">
 		<div class="overflow-x-auto">
 			<div class="inline-block min-w-full align-middle">
-				<table class="min-w-full divide-y divide-slate-200">
-					<thead class="bg-slate-50/80">
+				<table class="min-w-full divide-y divide-blue-100">
+					<thead class="bg-blue-50/80">
 						<tr>
 							<th scope="col" class="py-4 pr-3 pl-6 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Name</th>
 							<th scope="col" class="px-3 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Modified</th>
@@ -13,10 +13,10 @@
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-slate-100 bg-white">
-						<tr v-for="file in files" :key="file.name" class="transition hover:bg-indigo-50/40">
+						<tr v-for="file in pagedFiles" :key="file.name" class="transition hover:bg-blue-50/50">
 							<td class="py-5 pr-3 pl-6 text-sm font-medium whitespace-nowrap text-slate-950">
 								<div class="flex items-center gap-3">
-									<div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+									<div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
 										<DocumentTextIcon class="size-5" aria-hidden="true" />
 									</div>
 									<div>
@@ -36,7 +36,7 @@
 								</div>
 							</td>
 							<td class="py-5 pr-6 pl-3 text-right text-sm whitespace-nowrap">
-								<NuxtLink :to="`/logs/${encodeURIComponent(file.name)}`" class="inline-flex items-center rounded-full bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-600">
+								<NuxtLink :to="`/logs/${encodeURIComponent(file.name)}`" class="inline-flex items-center rounded-full bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-600">
 									Open<span class="sr-only">, {{ file.name }}</span>
 								</NuxtLink>
 							</td>
@@ -48,6 +48,7 @@
 				</table>
 			</div>
 		</div>
+		<PaginationControls :page="page" :page-size="pageSize" :total-items="files.length" @change="page = $event" />
 	</div>
 </template>
 
@@ -55,9 +56,17 @@
 import { DocumentTextIcon } from '@heroicons/vue/24/outline'
 import type { FileSummary } from '../types/api'
 
-defineProps<{
+const props = defineProps<{
 	files: FileSummary[]
 }>()
+
+const pageSize = 20
+const page = ref(1)
+const pagedFiles = computed(() => props.files.slice((page.value - 1) * pageSize, page.value * pageSize))
+
+watch(() => props.files, () => {
+	page.value = 1
+})
 
 function formatBytes(bytes: number) {
 	return new Intl.NumberFormat('en', {

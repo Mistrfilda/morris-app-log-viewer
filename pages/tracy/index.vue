@@ -1,20 +1,20 @@
 <template>
 	<section class="space-y-8">
-		<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
-			<div class="bg-gradient-to-r from-rose-50 via-white to-amber-50 p-6 sm:p-8">
+		<div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-rose-100">
+			<div class="bg-gradient-to-r from-rose-100 via-red-50 to-orange-100 p-6 sm:p-8">
 				<div class="sm:flex sm:items-end sm:justify-between">
 					<div>
 						<p class="text-sm font-semibold uppercase tracking-wide text-rose-600">Exception snapshots</p>
 						<h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-950">Tracy snapshots</h2>
 						<p class="mt-2 max-w-2xl text-sm/6 text-slate-600">A list of Tracy `.html` snapshots from `LOG_DIRECTORY` with extracted error titles and safe preview links.</p>
 					</div>
-					<div class="mt-5 rounded-2xl bg-white/80 px-4 py-3 text-sm text-slate-600 shadow-xs ring-1 ring-slate-200 sm:mt-0">
+					<div class="mt-5 rounded-2xl bg-white/85 px-4 py-3 text-sm text-slate-600 shadow-xs ring-1 ring-rose-100 sm:mt-0">
 						<span class="font-semibold text-slate-950">{{ tracyFiles.length }}</span> snapshots · <span class="font-semibold text-slate-950">{{ formatBytes(totalSizeBytes) }}</span>
 					</div>
 				</div>
 
 				<dl class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-					<div v-for="stat in stats" :key="stat.name" class="rounded-2xl bg-white/85 px-5 py-4 shadow-xs ring-1 ring-slate-200">
+					<div v-for="stat in stats" :key="stat.name" class="rounded-2xl bg-white/90 px-5 py-4 shadow-xs ring-1 ring-rose-100">
 						<dt class="text-sm font-medium text-slate-500">{{ stat.name }}</dt>
 						<dd class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ stat.value }}</dd>
 					</div>
