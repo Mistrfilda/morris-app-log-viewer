@@ -1,8 +1,34 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
-import { parseLogLine } from '../server/services/logParser'
+import { parseLogFile, parseLogLine } from '../server/services/logParser'
 
 describe('log parser', () => {
+	it('returns matching log entries from newest to oldest before pagination', async () => {
+		const directory = await mkdtemp(join(tmpdir(), 'morris-log-parser-'))
+		const filePath = join(directory, 'app.log')
+
+		try {
+			await writeFile(filePath, [
+				'[2026-05-02T17:59:15.861353+02:00] default.INFO: Older entry [] {"memory_peak_usage":"36.5 MB"}',
+				'[2026-05-02T18:01:15.861353+02:00] default.ERROR: Newest entry [] {"memory_peak_usage":"37.5 MB"}',
+				'[2026-05-02T18:00:15.861353+02:00] default.WARNING: Middle entry [] {"memory_peak_usage":"37 MB"}',
+			].join('\n'))
+
+			const firstPage = await parseLogFile(filePath, { limit: 2, offset: 0 })
+			const secondPage = await parseLogFile(filePath, { limit: 2, offset: 2 })
+
+			expect(firstPage.totalMatched).toBe(3)
+			expect(firstPage.entries.map((entry) => entry.message)).toEqual(['Newest entry', 'Middle entry'])
+			expect(secondPage.entries.map((entry) => entry.message)).toEqual(['Older entry'])
+		} finally {
+			await rm(directory, { recursive: true, force: true })
+		}
+	})
+
 	it('parses Monolog-like lines with context and extra metadata', () => {
 		const entry = parseLogLine('[2026-05-02T17:59:15.861353+02:00] default.ERROR: Doctrine error {"exception":"detail"} {"memory_peak_usage":"38.5 MB","file":"/app/file.php","line":13,"class":"App\\\\Service","function":"run"}', 1)
 

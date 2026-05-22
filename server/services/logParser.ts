@@ -52,9 +52,8 @@ export function parseLogLine(raw: string, lineNumber: number): LogEntry {
 }
 
 export async function parseLogFile(filePath: string, filters: LogFilterOptions): Promise<ParsedLogResult> {
-	const entries: LogEntry[] = []
+	const matchedEntries: LogEntry[] = []
 	const availableLevels = new Set<string>()
-	let totalMatched = 0
 	let lineNumber = 0
 
 	for await (const line of readLines(filePath)) {
@@ -74,18 +73,37 @@ export async function parseLogFile(filePath: string, filters: LogFilterOptions):
 			continue
 		}
 
-		if (totalMatched >= filters.offset && entries.length < filters.limit) {
-			entries.push(entry)
-		}
-
-		totalMatched += 1
+		matchedEntries.push(entry)
 	}
+
+	const sortedEntries = [...matchedEntries].sort(compareLogEntriesNewestFirst)
 
 	return {
-		entries,
-		totalMatched,
+		entries: sortedEntries.slice(filters.offset, filters.offset + filters.limit),
+		totalMatched: matchedEntries.length,
 		availableLevels: [...availableLevels].sort(),
 	}
+}
+
+function compareLogEntriesNewestFirst(a: LogEntry, b: LogEntry) {
+	const aTime = parseTimestampTime(a.timestamp)
+	const bTime = parseTimestampTime(b.timestamp)
+
+	if (aTime !== bTime) {
+		return bTime - aTime
+	}
+
+	return b.lineNumber - a.lineNumber
+}
+
+function parseTimestampTime(timestamp: string | undefined) {
+	if (!timestamp) {
+		return Number.NEGATIVE_INFINITY
+	}
+
+	const time = Date.parse(timestamp)
+
+	return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY
 }
 
 export async function countLogLevels(filePath: string) {
