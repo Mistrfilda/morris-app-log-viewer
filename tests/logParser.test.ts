@@ -11,8 +11,33 @@ describe('log parser', () => {
 		expect(entry.level).toBe('ERROR')
 		expect(entry.message).toBe('Doctrine error')
 		expect(entry.context).toEqual({ exception: 'detail' })
+		expect(entry.contextDisplay?.summary[0]).toMatchObject({ key: 'exception', kind: 'error', value: 'detail' })
 		expect(entry.extra?.memory_peak_usage).toBe('38.5 MB')
 		expect(entry.extra?.line).toBe(13)
+	})
+
+	it('builds context display for Gemini invalid JSON context', () => {
+		const entry = parseLogLine('[2026-05-22T16:47:07.334724+02:00] default.ERROR: Gemini response is not a valid JSON object. {"fileName":"portfolio-009-01e54ed5-9b2f-4392-8f10-9fcc3a162e29.json","jsonError":"Syntax error"} {"memory_peak_usage":"38.5 MB","file":"/var/src/Stock/AiAnalysis/StockAiAnalysisGeminiProcessorFacade.php","line":255,"class":"App\\\\Stock\\\\AiAnalysis\\\\StockAiAnalysisGeminiProcessorFacade","callType":"->","function":"decodeJsonObject"}', 294)
+
+		expect(entry.context).toEqual({
+			fileName: 'portfolio-009-01e54ed5-9b2f-4392-8f10-9fcc3a162e29.json',
+			jsonError: 'Syntax error',
+		})
+		expect(entry.contextDisplay?.summary).toEqual([
+			expect.objectContaining({ key: 'fileName', kind: 'file' }),
+			expect.objectContaining({ key: 'jsonError', kind: 'error' }),
+		])
+	})
+
+	it('builds collapsed context display for Gemini response context', () => {
+		const response = '{"analysis":"' + 'This generated response is intentionally long. '.repeat(8) + '"}'
+		const entry = parseLogLine(`[2026-05-22T16:47:07.652506+02:00] default.DEBUG: Gemini response {"fileName":"portfolio-009-01e54ed5-9b2f-4392-8f10-9fcc3a162e29.json","response":${JSON.stringify(response)}} {"memory_peak_usage":"38.5 MB","file":"/var/src/Stock/AiAnalysis/StockAiAnalysisGeminiProcessorFacade.php","line":256,"class":"App\\\\Stock\\\\AiAnalysis\\\\StockAiAnalysisGeminiProcessorFacade","callType":"->","function":"decodeJsonObject"}`, 295)
+
+		const responseField = entry.contextDisplay?.details.find((field) => field.key === 'response')
+
+		expect(entry.contextDisplay?.summary[0]).toMatchObject({ key: 'fileName', kind: 'file' })
+		expect(responseField).toMatchObject({ key: 'response', kind: 'json', language: 'json', collapsed: true, truncated: true })
+		expect(responseField?.value).toContain('\n')
 	})
 
 	it('keeps JSON messages separate from context and extra', () => {
@@ -20,6 +45,7 @@ describe('log parser', () => {
 
 		expect(entry.message).toBe('{"requestId":"stock_ai_analysis_gemini_process-1777741654"}')
 		expect(entry.context).toEqual([])
+		expect(entry.contextDisplay).toBeUndefined()
 		expect(entry.extra?.memory_peak_usage).toBe('36.5 MB')
 	})
 

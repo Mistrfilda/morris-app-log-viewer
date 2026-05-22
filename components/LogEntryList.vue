@@ -11,6 +11,8 @@
 
 				<p class="mt-4 break-words text-base font-semibold text-slate-950">{{ entry.message }}</p>
 
+				<LogContextDetails :context="entry.context" :context-display="entry.contextDisplay" :extra="entry.extra" />
+
 				<dl v-if="entry.extra" class="mt-5 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-3">
 					<div v-if="entry.extra.class || entry.extra.function" class="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-100">
 						<dt class="font-semibold text-slate-950">Source</dt>
@@ -25,11 +27,6 @@
 						<dd class="mt-1 text-slate-600">{{ entry.extra.memory_peak_usage }}</dd>
 					</div>
 				</dl>
-
-				<details v-if="entry.context !== undefined || entry.extra" class="mt-4">
-					<summary class="cursor-pointer text-sm font-semibold text-blue-600 hover:text-blue-500">Context and extra</summary>
-					<pre class="mt-3 overflow-x-auto rounded-2xl bg-slate-950 p-4 text-xs text-slate-100 shadow-inner">{{ JSON.stringify({ context: entry.context, extra: entry.extra }, null, 2) }}</pre>
-				</details>
 
 				<div v-if="entry.tracyLinks.length > 0" class="mt-4 rounded-2xl bg-rose-50 p-4 text-sm ring-1 ring-rose-100">
 					<p class="font-semibold text-rose-950">Explicit Tracy links</p>

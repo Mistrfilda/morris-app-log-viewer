@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs'
 import { createInterface } from 'node:readline'
 
 import type { LogEntry } from '../../types/api'
+import { buildLogContextDisplay } from './logContextDisplay'
 
 export interface LogFilterOptions {
 	q?: string
@@ -34,6 +35,7 @@ export function parseLogLine(raw: string, lineNumber: number): LogEntry {
 
 	const { timestamp, channel, level, body } = match.groups
 	const { message, context, extra } = parseBody(body)
+	const contextDisplay = buildLogContextDisplay(context, extra)
 
 	return {
 		lineNumber,
@@ -43,6 +45,7 @@ export function parseLogLine(raw: string, lineNumber: number): LogEntry {
 		level,
 		message,
 		context,
+		contextDisplay,
 		extra: isRecord(extra) ? extra : undefined,
 		tracyLinks: extractTracyLinks(raw),
 	}
