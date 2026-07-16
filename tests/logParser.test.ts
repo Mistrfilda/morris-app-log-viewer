@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { parseLogFile, parseLogLine } from '../server/services/logParser'
+import { parseLogFile, parseLogLine, summarizeLogFile } from '../server/services/logParser'
 
 describe('log parser', () => {
 	it('returns matching log entries from newest to oldest before pagination', async () => {
@@ -81,5 +81,66 @@ describe('log parser', () => {
 		expect(entry.message).toBe('not a monolog line')
 		expect(entry.raw).toBe('not a monolog line')
 		expect(entry.level).toBeUndefined()
+	})
+
+	it('extracts nested correlation values from JSON messages and context', () => {
+		const entry = parseLogLine('[2026-05-22T16:47:07.334724+02:00] default.INFO: {"requestId":"job-123","additionalData":{"runId":"run-456"}} {"jobRequestType":"stock_process"} {"traceId":"trace-789"}', 10)
+
+		expect(entry.correlations).toEqual([
+			{ key: 'requestId', value: 'job-123' },
+			{ key: 'runId', value: 'run-456' },
+			{ key: 'jobRequestType', value: 'stock_process' },
+			{ key: 'traceId', value: 'trace-789' },
+		])
+	})
+
+	it('compares time filters by instant instead of timestamp text', async () => {
+		const directory = await mkdtemp(join(tmpdir(), 'morris-log-time-filter-'))
+		const filePath = join(directory, 'app.log')
+
+		try {
+			await writeFile(filePath, [
+				'[2026-05-22T16:00:00+02:00] default.INFO: Before threshold [] {}',
+				'[2026-05-22T18:00:00+02:00] default.INFO: After threshold [] {}',
+			].join('\n'))
+
+			const result = await parseLogFile(filePath, {
+				from: Date.parse('2026-05-22T15:00:00Z'),
+				limit: 20,
+				offset: 0,
+			})
+
+			expect(result.entries.map((entry) => entry.message)).toEqual(['After threshold'])
+		} finally {
+			await rm(directory, { recursive: true, force: true })
+		}
+	})
+
+	it('builds a file summary with the latest error and level counts', async () => {
+		const directory = await mkdtemp(join(tmpdir(), 'morris-log-summary-'))
+		const filePath = join(directory, 'app.log')
+
+		try {
+			await writeFile(filePath, [
+				'[2026-05-22T15:00:00+02:00] default.ERROR: Older error [] {}',
+				'[2026-05-22T16:00:00+02:00] default.INFO: Latest entry [] {}',
+				'[2026-05-22T15:30:00+02:00] default.CRITICAL: Latest error @@ report.html [] {}',
+			].join('\n'))
+
+			const summary = await summarizeLogFile(filePath)
+
+			expect(summary).toMatchObject({
+				entryCount: 3,
+				levelCounts: { ERROR: 1, INFO: 1, CRITICAL: 1 },
+				latestEntryAt: '2026-05-22T16:00:00+02:00',
+				latestError: {
+					lineNumber: 3,
+					message: 'Latest error @@ report.html',
+				},
+			})
+			expect(summary.latestError?.tracyLinks).toEqual([{ file: 'report.html', source: 'explicit', available: false }])
+		} finally {
+			await rm(directory, { recursive: true, force: true })
+		}
 	})
 })

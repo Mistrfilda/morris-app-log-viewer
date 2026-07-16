@@ -1,7 +1,19 @@
-import { readFile } from 'node:fs/promises'
+import { open } from 'node:fs/promises'
+
+const titleReadLimit = 64 * 1024
 
 export async function extractTracyTitle(filePath: string) {
-	const html = await readFile(filePath, 'utf8')
+	const file = await open(filePath, 'r')
+	const buffer = Buffer.alloc(titleReadLimit)
+	let html = ''
+
+	try {
+		const { bytesRead } = await file.read(buffer, 0, titleReadLimit, 0)
+		html = buffer.toString('utf8', 0, bytesRead)
+	} finally {
+		await file.close()
+	}
+
 	const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
 
 	if (!match) {

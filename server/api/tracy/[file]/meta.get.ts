@@ -1,7 +1,7 @@
 import { createError, getRouterParam } from 'h3'
 
 import { getLogViewerConfig } from '../../../config'
-import { listFiles } from '../../../services/fileService'
+import { getFileSummary } from '../../../services/fileService'
 import { resolveSafeFilePath, UnsafePathError } from '../../../utils/pathSafety'
 
 export default defineEventHandler(async (event) => {
@@ -15,8 +15,7 @@ export default defineEventHandler(async (event) => {
 
 	try {
 		resolveSafeFilePath(config.logDirectory, fileName, ['.html'])
-		const files = await listFiles('tracyHtml', config)
-		const file = files.find((summary) => summary.name === fileName)
+		const file = await getFileSummary(fileName, 'tracyHtml', config)
 
 		if (!file) {
 			throw createError({ statusCode: 404, statusMessage: 'Tracy file not found' })

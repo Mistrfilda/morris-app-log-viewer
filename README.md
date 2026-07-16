@@ -10,6 +10,8 @@ Interní read-only aplikace pro procházení PHP aplikačních logů a Tracy HTM
 - umožní bezpečný preview Tracy HTML přes omezený Nuxt endpoint,
 - best-effort propojí log záznamy na Tracy HTML soubory, pokud log obsahuje explicitní odkaz nebo podle souvisejícího data.
 
+Rozhraní je navržené jako tmavý diagnostický workbench. Obsahuje operační Overview, globální navigační hledání, URL filtry, split-view inspector log záznamů a responsive mobilní seznamy.
+
 Aplikace je určena jako interní nástroj. Logy i Tracy snapshoty mohou obsahovat citlivá data, tokeny, konfiguraci nebo osobní údaje.
 
 ## Technologický stack
@@ -22,14 +24,15 @@ Aplikace je určena jako interní nástroj. Logy i Tracy snapshoty mohou obsahov
 
 ## Očekávané obrazovky
 
+- `/` — operační souhrn logů, entries, chyb a posledních Tracy snapshotů.
 - `/logs` — tabulka log souborů se jménem, velikostí, poslední modifikací a počty úrovní.
-- `/logs/:file` — detail logu s fulltextovým filtrem, filtrem času od/do, filtrem úrovně a parsovanými položkami.
+- `/logs/:file` — split-view detail logu s fulltextem, časovým a severity filtrem, korelačními metadata a inspector panelem.
 - `/tracy` — tabulka Tracy HTML snapshotů se jménem, odvozeným časem, velikostí, modifikací a titulkem chyby.
 - `/tracy/:file` — detail Tracy snapshotu se sandboxovaným iframe preview a fallback odkazem na raw HTML.
 
 ## Lokální spuštění
 
-Projekt bude inicializovaný jako Nuxt aplikace. Po implementaci aplikační kostry bude lokální workflow:
+Lokální workflow:
 
 ```bash
 cp .env.example .env
@@ -38,6 +41,16 @@ npm run dev
 ```
 
 Výchozí ukázková data jsou v `./files`.
+
+## Ovládání workbenche
+
+- `Ctrl+K` nebo `Cmd+K` otevře hledání log a Tracy souborů.
+- `/` v detailu logu zaměří fulltext.
+- `J` a `K` mění vybraný log záznam na aktuální stránce.
+- Korelační hodnoty jako `requestId` a `runId` lze použít jako fulltextový filtr kliknutím.
+- Volitelný auto-refresh kontroluje aktivní log každých 10 sekund a načte detail pouze po změně souboru.
+
+Filtry, stránka a vybraný řádek jsou uložené v URL. Nastavení auto-refresh je lokální prohlížečová preference.
 
 ## Konfigurace
 
@@ -54,6 +67,8 @@ MAX_LOG_ENTRIES=500
 ### `LOG_DIRECTORY`
 
 `LOG_DIRECTORY` je jediný povolený kořen pro čtení souborů. Serverová vrstva musí každou cestu normalizovat a ověřit, že výsledný soubor stále leží uvnitř této složky. Aplikace nesmí vystavit adresář staticky ani umožnit path traversal typu `../README.md`.
+
+Souhrny souborů se cacheují v paměti Node procesu podle velikosti a času poslední změny. Cache se po restartu procesu znovu vytvoří a nikdy nezapisuje do log adresáře.
 
 ## Kubernetes / PVC poznámky
 
@@ -95,7 +110,7 @@ Výsledný image má tvar `192.168.1.245:32000/morris-app-log-viewer:<verze>`. K
 
 - Tracy HTML snapshoty často obsahují stack traces, env proměnné, request data a části konfigurace.
 - Raw HTML endpoint musí povolit pouze `.html` soubory uvnitř `LOG_DIRECTORY`.
-- Preview má být sandboxovaný iframe. Pokud sandbox omezí interaktivitu Tracy, detail nabídne fallback odkaz na raw endpoint.
+- Preview používá sandboxovaný iframe. Raw fallback navíc posílá CSP `sandbox`, blokuje skripty a externí zdroje a zůstává pouze čitelným diagnostickým náhledem.
 - MVP neobsahuje autentizaci; aplikace má běžet pouze v důvěryhodné interní síti nebo za externí autentizací.
 
 ## Troubleshooting

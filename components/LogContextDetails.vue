@@ -1,34 +1,34 @@
 <template>
-	<section v-if="contextDisplay || context !== undefined || extra" class="mt-4 space-y-4">
-		<div v-if="contextDisplay" class="rounded-2xl bg-sky-50/70 p-4 ring-1 ring-sky-100">
+	<section v-if="contextDisplay || context !== undefined || extra">
+		<div v-if="contextDisplay">
 			<div class="flex items-center justify-between gap-3">
-				<p class="text-sm font-semibold text-slate-950">Context</p>
-				<span class="rounded-full bg-white px-2 py-1 text-xs font-medium text-sky-700 ring-1 ring-sky-100">{{ fieldCount }} fields</span>
+				<h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Context</h3>
+				<span class="rounded-md bg-white/5 px-2 py-1 text-[11px] font-medium text-slate-500 ring-1 ring-white/10">{{ fieldCount }} fields</span>
 			</div>
 
-			<dl v-if="contextDisplay.summary.length > 0" class="mt-3 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-3">
-				<div v-for="field in contextDisplay.summary" :key="field.key" class="rounded-2xl bg-white p-3 ring-1 ring-sky-100">
-					<dt class="font-semibold text-slate-950">{{ field.label }}</dt>
-					<dd class="mt-1 break-words" :class="valueClass(field)">{{ field.preview ?? formatValue(field.value) }}</dd>
+			<dl v-if="contextDisplay.summary.length" class="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+				<div v-for="field in contextDisplay.summary" :key="field.key" class="rounded-xl bg-white/[0.025] p-3 ring-1 ring-white/10">
+					<dt class="text-xs font-medium text-slate-500">{{ field.label }}</dt>
+					<dd class="mt-1 break-words text-xs leading-5" :class="valueClass(field)">{{ field.preview ?? formatValue(field.value) }}</dd>
 				</div>
 			</dl>
 
-			<div v-if="contextDisplay.details.length > 0" class="mt-3 space-y-2">
-				<details v-for="field in contextDisplay.details" :key="field.key" class="rounded-2xl bg-white p-3 ring-1 ring-sky-100" :open="!field.collapsed">
-					<summary class="cursor-pointer text-sm font-semibold text-slate-950 hover:text-sky-700">
+			<div v-if="contextDisplay.details.length" class="mt-2 space-y-2">
+				<details v-for="field in contextDisplay.details" :key="field.key" class="rounded-xl bg-white/[0.025] ring-1 ring-white/10" :open="!field.collapsed">
+					<summary class="cursor-pointer px-3 py-3 text-xs font-semibold text-slate-300 hover:text-white">
 						<span>{{ field.label }}</span>
-						<span class="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{{ field.kind }}</span>
-						<span v-if="field.collapsed && field.preview" class="ml-2 text-xs font-normal text-slate-500">{{ field.preview }}</span>
+						<span class="ml-2 rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">{{ field.kind }}</span>
+						<span v-if="field.collapsed && field.preview" class="ml-2 text-xs font-normal text-slate-600">{{ field.preview }}</span>
 					</summary>
-					<pre v-if="isBlockField(field)" class="mt-3 max-h-96 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100 shadow-inner">{{ formatValue(field.value) }}</pre>
-					<p v-else class="mt-2 break-words text-sm text-slate-700">{{ formatValue(field.value) }}</p>
+					<pre v-if="isBlockField(field)" class="max-h-96 overflow-auto border-t border-white/10 bg-slate-950/60 p-3 text-xs leading-5 whitespace-pre-wrap text-slate-300">{{ formatValue(field.value) }}</pre>
+					<p v-else class="border-t border-white/10 px-3 py-3 text-xs leading-5 break-words text-slate-300">{{ formatValue(field.value) }}</p>
 				</details>
 			</div>
 		</div>
 
-		<details class="mt-4">
-			<summary class="cursor-pointer text-sm font-semibold text-blue-600 hover:text-blue-500">Raw context and extra</summary>
-			<pre class="mt-3 overflow-x-auto rounded-2xl bg-slate-950 p-4 text-xs text-slate-100 shadow-inner">{{ rawJson }}</pre>
+		<details class="mt-2 rounded-xl bg-white/[0.025] ring-1 ring-white/10">
+			<summary class="cursor-pointer px-3 py-3 text-xs font-semibold text-slate-400 hover:text-white">Raw context and extra</summary>
+			<pre class="max-h-96 overflow-auto border-t border-white/10 bg-slate-950/60 p-3 text-xs leading-5 text-slate-300">{{ rawJson }}</pre>
 		</details>
 	</section>
 </template>
@@ -50,22 +50,12 @@ function isBlockField(field: LogContextField) {
 }
 
 function valueClass(field: LogContextField) {
-	if (field.kind === 'file' || field.kind === 'code' || field.kind === 'json') {
-		return 'font-mono text-slate-700'
-	}
-
-	if (field.kind === 'error') {
-		return 'font-mono text-rose-700'
-	}
-
-	return 'text-slate-700'
+	if (field.kind === 'error') return 'font-mono text-rose-300'
+	if (field.kind === 'file' || field.kind === 'code' || field.kind === 'json') return 'font-mono text-slate-300'
+	return 'text-slate-300'
 }
 
 function formatValue(value: unknown) {
-	if (typeof value === 'string') {
-		return value
-	}
-
-	return JSON.stringify(value, null, 2)
+	return typeof value === 'string' ? value : JSON.stringify(value, null, 2)
 }
 </script>

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createError, getRouterParam, setHeader } from 'h3'
 
 import { getLogViewerConfig } from '../../../config'
-import { listFiles } from '../../../services/fileService'
+import { getFileSummary } from '../../../services/fileService'
 import { resolveSafeFilePath, UnsafePathError } from '../../../utils/pathSafety'
 
 export default defineEventHandler(async (event) => {
@@ -17,14 +17,16 @@ export default defineEventHandler(async (event) => {
 
 	try {
 		const filePath = resolveSafeFilePath(config.logDirectory, fileName, ['.html'])
-		const files = await listFiles('tracyHtml', config)
+		const file = await getFileSummary(fileName, 'tracyHtml', config)
 
-		if (!files.some((summary) => summary.name === fileName)) {
+		if (!file) {
 			throw createError({ statusCode: 404, statusMessage: 'Tracy file not found' })
 		}
 
 		setHeader(event, 'content-type', 'text/html; charset=utf-8')
 		setHeader(event, 'x-content-type-options', 'nosniff')
+		setHeader(event, 'content-security-policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:")
+		setHeader(event, 'referrer-policy', 'no-referrer')
 
 		return await readFile(filePath, 'utf8')
 	} catch (error) {

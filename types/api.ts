@@ -6,13 +6,31 @@ export interface FileSummary {
 	sizeBytes: number
 	modifiedAt: string
 	inferredDate?: string
+	entryCount?: number
 	levelCounts?: Record<string, number>
+	latestEntryAt?: string
+	latestError?: LatestLogError
 	tracyTitle?: string
 }
 
 export interface TracyLink {
 	file: string
 	source: 'explicit'
+	available: boolean
+}
+
+export interface LatestLogError {
+	lineNumber: number
+	timestamp?: string
+	message: string
+	tracyLinks: TracyLink[]
+}
+
+export type CorrelationKey = 'requestId' | 'runId' | 'traceId' | 'jobRequestType'
+
+export interface LogCorrelation {
+	key: CorrelationKey
+	value: string
 }
 
 export type LogContextFieldKind = 'text' | 'number' | 'boolean' | 'json' | 'code' | 'error' | 'file' | 'unknown'
@@ -51,6 +69,7 @@ export interface LogEntry {
 		function?: string
 		[key: string]: unknown
 	}
+	correlations: LogCorrelation[]
 	tracyLinks: TracyLink[]
 }
 
