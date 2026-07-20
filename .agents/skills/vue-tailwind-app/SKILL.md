@@ -12,13 +12,8 @@ description: Use this skill when changing Nuxt pages, Vue components, composable
 
 ## Tailwind Plus usage
 
-- Before composing UI, inspect the closest local `.twui` example.
-- Prefer these known examples for the MVP:
-	- `.twui/lists/tables/13-with-sortable-headings.vue` for file and log tables,
-	- `.twui/forms/input-groups/07-input-with-leading-icon.vue` for search inputs,
-	- `.twui/navigation/tabs/*` for log/Tracy navigation patterns.
-- Copy only the relevant structure and classes; do not paste unused demo data or variants.
-- Preserve accessibility attributes from examples where applicable.
+- Invoke the `tailwind-plus-components` skill before composing or redesigning visual UI.
+- Keep Vue behavior, routing, data fetching, and component boundaries consistent with this skill after adapting the visual pattern.
 
 ## Styling rules
 

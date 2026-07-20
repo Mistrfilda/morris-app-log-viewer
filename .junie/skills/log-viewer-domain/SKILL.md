@@ -1,11 +1,9 @@
 ---
-name: Log Viewer Domain
-description: Invoke when changing server-side file access, log parsing, Tracy HTML handling, or API contracts for the log viewer.
+name: log-viewer-domain
+description: Use when changing server-side file access, log parsing, file summaries, Tracy HTML handling, Nitro API contracts, shared API types, or performance-sensitive reading of log files.
 ---
 
 # Log Viewer Domain Skill
-
-Use this skill when changing server-side file access, log parsing, Tracy HTML handling, or API contracts for the log viewer.
 
 ## Core invariants
 
@@ -14,6 +12,16 @@ Use this skill when changing server-side file access, log parsing, Tracy HTML ha
 - Never expose the whole log directory as static assets.
 - Every endpoint that accepts a filename must normalize and validate the path before reading.
 - Reject path traversal, absolute paths supplied by clients, nested paths that escape the root, and unexpected file extensions.
+- Confirm the requested file has the expected configured kind before returning metadata or contents.
+
+## API contracts
+
+- Keep responses shared by server and client in `types/api.ts`.
+- Update endpoint responses, shared types, and frontend consumers together.
+- Return HTTP 400 for missing or invalid query/path input and HTTP 404 for valid filenames that do not resolve to an available configured file.
+- Parse and bound numeric query values before passing them to services.
+- Reject invalid timestamps and ranges where `from` is after `to`.
+- Encode filenames when constructing client URLs.
 
 ## Log format
 
@@ -35,7 +43,9 @@ When parsing logs:
 
 - Tracy `.html` files may contain sensitive stack traces, request data, environment values, and application internals.
 - Raw Tracy endpoints must only serve `.html` files inside `LOG_DIRECTORY`.
-- Preview Tracy files in a sandboxed iframe and provide a fallback raw link.
+- Preview Tracy files in an iframe with an empty `sandbox` attribute and provide a fallback raw link.
+- Preserve `content-type: text/html; charset=utf-8`, `x-content-type-options: nosniff`, `referrer-policy: no-referrer`, and a CSP that sandboxes the document and blocks scripts and external resources.
+- Do not add `allow-scripts`, `allow-same-origin`, external resource origins, or telemetry without an explicit security review.
 - Extract summaries from `<title>` as best effort; missing or malformed titles must not break the list endpoint.
 
 ## Linking logs to Tracy files
@@ -44,8 +54,18 @@ When parsing logs:
 - If no explicit reference exists, related Tracy files may be suggested by inferred date.
 - Label date-based matches as candidates, not guaranteed matches.
 
+## Large-file behavior
+
+- Stream `.log` files line by line; do not replace streaming with whole-file reads without an explicit architecture change.
+- Keep file-summary work bounded with limited concurrency.
+- Keep summary cache entries keyed by a file signature that changes when file contents change, and prune entries for removed files.
+- Preserve `MAX_LOG_ENTRIES` as the server-side upper bound for a requested page.
+- When changing sorting, filtering, or aggregation, consider peak memory use for files much larger than the returned page.
+
 ## Testing focus
 
 - Path traversal protection is mandatory test coverage.
 - Parser tests should cover valid Monolog lines and raw fallback lines.
+- API contract changes should cover invalid input, missing files, and bounded pagination at the closest practical service or handler level.
+- Tracy security changes must verify path restrictions and preserved response headers.
 - API tests or manual checks should use the sample files in `./files`.
