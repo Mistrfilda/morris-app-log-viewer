@@ -13,6 +13,16 @@ export interface FileSummary {
 	tracyTitle?: string
 }
 
+export interface TracyMarkdownSummary {
+	name: string
+	sizeBytes: number
+}
+
+export interface TracyMetaResponse {
+	file: FileSummary
+	markdown?: TracyMarkdownSummary
+}
+
 export interface TracyLink {
 	file: string
 	source: 'explicit'

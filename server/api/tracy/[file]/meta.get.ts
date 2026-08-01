@@ -1,10 +1,12 @@
 import { createError, getRouterParam } from 'h3'
 
+import type { TracyMetaResponse } from '../../../../types/api'
 import { getLogViewerConfig } from '../../../config'
 import { getFileSummary } from '../../../services/fileService'
+import { findTracyMarkdownFile } from '../../../services/tracyService'
 import { resolveSafeFilePath, UnsafePathError } from '../../../utils/pathSafety'
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (event): Promise<TracyMetaResponse> => {
 	const fileName = getRouterParam(event, 'file')
 
 	if (!fileName) {
@@ -21,7 +23,14 @@ export default defineEventHandler(async (event) => {
 			throw createError({ statusCode: 404, statusMessage: 'Tracy file not found' })
 		}
 
-		return { file }
+		const markdownFile = await findTracyMarkdownFile(config.logDirectory, fileName)
+
+		return {
+			file,
+			markdown: markdownFile
+				? { name: markdownFile.name, sizeBytes: markdownFile.sizeBytes }
+				: undefined,
+		}
 	} catch (error) {
 		if (error instanceof UnsafePathError) {
 			throw createError({ statusCode: 400, statusMessage: error.message })

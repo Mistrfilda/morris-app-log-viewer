@@ -17,11 +17,17 @@
 					</div>
 				</div>
 
-				<div v-if="data" class="flex items-center gap-2">
+				<div v-if="data" class="flex flex-wrap items-center justify-end gap-2">
 					<div class="rounded-xl bg-white/[0.025] px-3 py-2 text-right ring-1 ring-white/10">
 						<p class="text-[10px] uppercase tracking-wider text-slate-600">Snapshot size</p>
 						<p class="mt-0.5 text-sm font-semibold text-white">{{ formatBytes(data.file.sizeBytes) }}</p>
 					</div>
+					<a v-if="data.markdown" :href="markdownUrl" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2.5 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white">
+						<DocumentTextIcon class="size-4" aria-hidden="true" /> Open Markdown
+					</a>
+					<a v-if="data.markdown" :href="markdownDownloadUrl" download class="inline-flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2.5 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white">
+						<ArrowDownTrayIcon class="size-4" aria-hidden="true" /> Download .md
+					</a>
 					<a :href="rawUrl" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-3 py-2.5 text-xs font-semibold text-white shadow-sm shadow-rose-950/40 transition hover:bg-rose-400">
 						<ArrowTopRightOnSquareIcon class="size-4" aria-hidden="true" /> Open isolated HTML
 					</a>
@@ -56,16 +62,18 @@
 
 <script setup lang="ts">
 import { ArrowLeftIcon } from '@heroicons/vue/20/solid'
-import { ArrowTopRightOnSquareIcon, BugAntIcon, LockClosedIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline'
-import type { FileSummary } from '../../types/api'
+import { ArrowDownTrayIcon, ArrowTopRightOnSquareIcon, BugAntIcon, DocumentTextIcon, LockClosedIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline'
+import type { TracyMetaResponse } from '../../types/api'
 
 const route = useRoute()
 const fileName = computed(() => String(route.params.file))
 const rawUrl = computed(() => `/api/tracy/${encodeURIComponent(fileName.value)}/raw`)
+const markdownUrl = computed(() => `/api/tracy/${encodeURIComponent(fileName.value)}/markdown`)
+const markdownDownloadUrl = computed(() => `${markdownUrl.value}?download=1`)
 const returnTo = computed(() => readReturnTo(route.query.returnTo))
 const backLink = computed(() => returnTo.value ?? '/tracy')
 const backLabel = computed(() => returnTo.value ? 'Log detail' : 'Tracy snapshots')
-const { data, pending, error } = await useFetch<{ file: FileSummary }>(() => `/api/tracy/${encodeURIComponent(fileName.value)}/meta`)
+const { data, pending, error } = await useFetch<TracyMetaResponse>(() => `/api/tracy/${encodeURIComponent(fileName.value)}/meta`)
 
 function formatBytes(bytes: number) {
 	return new Intl.NumberFormat('en', { maximumFractionDigits: 1, style: 'unit', unit: 'kilobyte' }).format(bytes / 1024)
