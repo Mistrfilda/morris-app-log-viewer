@@ -92,3 +92,90 @@ export interface LogEntriesResponse {
 	availableLevels: string[]
 	relatedTracyFiles: FileSummary[]
 }
+
+export type AgentResponseFormat = 'markdown' | 'json'
+export type AgentIncidentSource = 'log' | 'tracy'
+
+export interface AgentIncidentLocation {
+	file: string
+	line?: number
+}
+
+export interface AgentIncidentTracyRef {
+	file: string
+	hasMarkdown: boolean
+	markdownSizeBytes?: number
+	agentUrl: string
+}
+
+export interface AgentIncidentLogRef {
+	file: string
+	lineNumber: number
+	timestamp?: string
+	level?: string
+	agentUrl: string
+}
+
+export interface AgentIncident {
+	fingerprint: string
+	title: string
+	level: string
+	count: number
+	firstSeenAt?: string
+	lastSeenAt?: string
+	sources: AgentIncidentSource[]
+	location?: AgentIncidentLocation
+	sampleMessage: string
+	environmentSource?: string
+	correlations: LogCorrelation[]
+	logRefs: AgentIncidentLogRef[]
+	tracyRefs: AgentIncidentTracyRef[]
+}
+
+export interface AgentIncidentsResponse {
+	generatedAt: string
+	window: {
+		days: number
+		maxFiles: number
+		scannedLogFiles: number
+		scannedTracyFiles: number
+	}
+	totalGroups: number
+	totalOccurrences: number
+	incidents: AgentIncident[]
+}
+
+export interface AgentTracyDetailResponse {
+	file: string
+	modifiedAt: string
+	tracyTitle?: string
+	hasMarkdown: boolean
+	markdownFile?: string
+	location?: AgentIncidentLocation
+	environment?: Record<string, string>
+	truncated: boolean
+	totalLines?: number
+	returnedLines?: number
+	content?: string
+	fullUrl: string
+}
+
+export interface AgentLogDetailResponse {
+	file: string
+	modifiedAt: string
+	totalMatched: number
+	limit: number
+	offset: number
+	availableLevels: string[]
+	entries: Array<{
+		lineNumber: number
+		timestamp?: string
+		channel?: string
+		level?: string
+		message: string
+		location?: AgentIncidentLocation
+		correlations: LogCorrelation[]
+		context?: unknown
+		tracyRefs: AgentIncidentTracyRef[]
+	}>
+}

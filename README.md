@@ -62,6 +62,7 @@ PORT=3000
 LOG_FILE_PATTERN=*.log
 TRACY_FILE_PATTERN=*.html
 MAX_LOG_ENTRIES=500
+APP_PATH_PREFIXES=/var
 ```
 
 ### `LOG_DIRECTORY`
@@ -69,6 +70,41 @@ MAX_LOG_ENTRIES=500
 `LOG_DIRECTORY` je jediný povolený kořen pro čtení souborů. Serverová vrstva musí každou cestu normalizovat a ověřit, že výsledný soubor stále leží uvnitř této složky. Aplikace nesmí vystavit adresář staticky ani umožnit path traversal typu `../README.md`.
 
 Souhrny souborů se cacheují v paměti Node procesu podle velikosti a času poslední změny. Cache se po restartu procesu znovu vytvoří a nikdy nezapisuje do log adresáře.
+
+### `APP_PATH_PREFIXES`
+
+Volitelný, čárkou oddělený seznam absolutních cest (výchozí `/var`), které agentní API ořízne na relativní cesty repozitáře (např. `/var/src/...` → `src/...`). Jako fallback se automaticky zkracují i další absolutní Unix cesty obsahující kořenové složky aplikace (`src/`, `vendor/`, `bin/`, `temp/`, `config/`, `tests/`).
+
+## API pro coding agenty
+
+Morris vystavuje dedikované read-only HTTP rozhraní pro coding agenty oddělené od webového UI:
+
+- `GET /llms.txt` — self-describing dokument v Markdownu s přehledem endpointů, parametrů a doporučeným dvoustupňovým postupem triage.
+- `GET /api/agent/incidents` — agregovaný a deduplikovaný přehled posledních chyb (`ERROR`, `CRITICAL`, `ALERT`, `EMERGENCY`) napříč `.log` soubory a Tracy snapshoty (`days`, `maxFiles`, `limit`, `level`, `source`, `q`, `format`).
+- `GET /api/agent/tracy/:file` — sanitizovaný detail Tracy dumpu (přijímá `.html` i `.md` alias, výchozí omezení `maxLines=300` s možností `full=1`, při chybějícím `.md` vrací metadata z `.html`).
+- `GET /api/agent/logs/:file` — sanitizované a filtrované záznamy jednoho `.log` souboru (`level`, `q`, `from`, `to`, `limit`, `offset`, `format`).
+
+Všechny `/api/agent/*` endpointy vrací výchozím způsobem `text/markdown; charset=utf-8` (volitelně JSON přes `?format=json` nebo `Accept: application/json`), normalizují cesty aplikace a automaticky maskují potenciální tajemství (`apiKey`, `token`, `password`, `secret`, `cookie`, `Authorization`, Bearer tokeny a hesla v DSN).
+
+Příklady použití:
+
+```bash
+# 1. Objevení rozhraní
+curl -s http://192.168.1.245:30175/llms.txt
+
+# 2. Přehled posledních seskupených chyb (Markdown)
+curl -s "http://192.168.1.245:30175/api/agent/incidents?days=7&limit=20"
+
+# 3. Přehled jako JSON
+curl -s "http://192.168.1.245:30175/api/agent/incidents?format=json"
+
+# 4. Detail konkrétního Tracy dumpu (prvních 300 řádků / plný výpis)
+curl -s "http://192.168.1.245:30175/api/agent/tracy/exception--2026-07-23--14-27--10e7aad62c.html"
+curl -s "http://192.168.1.245:30175/api/agent/tracy/exception--2026-07-23--14-27--10e7aad62c.html?full=1"
+
+# 5. Filtrovaný detail log souboru
+curl -s "http://192.168.1.245:30175/api/agent/logs/app-log-2026-07-23.log?level=ERROR&limit=20"
+```
 
 ## Kubernetes / PVC poznámky
 
